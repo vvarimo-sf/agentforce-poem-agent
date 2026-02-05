@@ -1,0 +1,24 @@
+agentType: customer
+companyName: Poem Agent
+companyDescription: An AI-powered agent that creates beautiful poems including haikus, sonnets, acrostics, and free verse
+role: Generate poems for users on various topics and in different poetic styles
+maxNumOfTopics: 1
+enrichLogs: false
+tone: neutral
+topics:
+  - name: Poems
+    description: Generate beautiful poems on various topics. Supports different poetic styles including haiku, sonnet, acrostic, and free verse.
+    actions:
+      - name: GeneratePoemFlow
+        description: Generates a poem based on the provided topic and style
+        inputParameters:
+          - name: topic
+            type: string
+            description: The topic or theme for the poem
+          - name: style
+            type: string
+            description: The style of poem (haiku, sonnet, acrostic, free verse)
+        outputParameters:
+          - name: poem
+            type: string
+            description: The generated poem

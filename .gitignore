@@ -1,0 +1,26 @@
+# Node modules
+node_modules/
+
+# Salesforce IDE files
+.idea/
+.vscode/
+
+# Local environment files
+.env
+.local/
+
+# Output directories
+outputDir/
+
+# Test coverage
+coverage/
+
+# SFDX temporary files
+.sfdx/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Claude memory (optional - keep private if needed)
+.claude/memory/
