@@ -8,7 +8,9 @@ This document provides comprehensive information for Claude (and other AI assist
 
 **Agent Name**: Poem Agent Bundle
 **Purpose**: AI-powered agent that generates creative poems on any topic using web search for inspiration
-**Tech Stack**: Salesforce Agentforce, Agent Script, Apex, Flows
+**Tech Stack**: Salesforce Agentforce, Agent Script
+
+**Architecture**: The agent uses the LLM directly for poem generation after retrieving inspiration via WebSearch. No custom Apex or Flow components are required.
 
 ---
 
@@ -23,15 +25,12 @@ agentforce_1/
 │   ├── bots/
 │   │   └── PoemAgentBundle/
 │   │       └── PoemAgentBundle.bot-meta.xml
-│   ├── classes/
-│   │   └── PoemGenerator.cls             # Apex class for poem generation
-│   ├── flows/
-│   │   └── GeneratePoemFlow.flow-meta.xml # Flow for agent integration
 │   ├── genAiFunctions/                   # Service Data Objects
 │   ├── genAiPlugins/
 │   └── genAiPlannerBundles/
 ├── specs/
 │   └── agentSpec.yaml                    # Agent specification
+├── CLAUDE.md                              # This file
 ├── package.json
 └── sfdx-project.json
 ```
@@ -40,7 +39,7 @@ agentforce_1/
 
 ## Key Components
 
-### 1. Agent Script (PoemAgentBundle.agent)
+### Agent Script (PoemAgentBundle.agent)
 
 **Location**: `force-app/main/default/aiAuthoringBundles/PoemAgentBundle/PoemAgentBundle.agent`
 
@@ -51,7 +50,7 @@ agentforce_1/
 - `variables`: Agent state variables
 - `topic poems`: Main topic for poem generation with WebSearch
 
-**Important: WebSearch Action Configuration**
+**WebSearch Action Configuration**
 
 The WebSearch action uses a special target format:
 ```yaml
@@ -61,54 +60,29 @@ actions:
         source: "EmployeeCopilot__WebSearch"
 ```
 
-**Critical Discovery**: Unlike custom Apex actions that use `apex://Class.Name`, WebSearch uses `standardInvocableAction://webSearchStream`.
+**Important**: Unlike custom Apex actions that use `apex://Class.Name`, WebSearch uses `standardInvocableAction://webSearchStream`.
 
 ---
 
-### 2. Apex Class (PoemGenerator.cls)
+## How the Agent Works
 
-**Location**: `force-app/main/default/classes/PoemGenerator.cls`
+### Poem Generation Flow
 
-**Purpose**: Generates poems based on topic and style
+1. **User asks for a poem** → Agent extracts topic and style preference
+2. **Agent uses WebSearch** → Searches web for inspiration on the topic
+3. **LLM generates poem** → Creates poem directly using web search results as context
+4. **Presents result** → Shows poem with citation sources
 
-**Key Methods**:
-- `generatePoem(List<PoemRequest>)`: Invocable method called by Flow
-- `generateHaiku(String topic)`: Creates 5-7-5 haiku
-- `generateSonnet(String topic)`: Creates sonnet-style poem
-- `generateAcrostic(String topic)`: Creates acrostic poem
-- `generateFreeVerse(String topic)`: Creates free verse poem
+### Supported Poem Styles
 
-**PoemRequest Parameters**:
-- `topic`: The poem subject
-- `style`: haiku, sonnet, acrostic, or free verse
-- `inspiration`: Optional web search results (reserved for future use)
-
----
-
-### 3. Flow (GeneratePoemFlow.flow-meta.xml)
-
-**Location**: `force-app/main/default/flows/GeneratePoemFlow.flow-meta.xml`
-
-**Purpose**: Connects agent to Apex class
-
-**Input Variables**:
-- `topic` (String): Poem subject
-- `style` (String): Poem style
-- `inspiration` (String): Optional web search inspiration
-
-**Output Variables**:
-- `poem` (String): Generated poem text
+- **Haiku**: Traditional 5-7-5 syllable structure
+- **Sonnet**: Longer, structured poem with rhyme scheme
+- **Acrostic**: Poem where first letters spell out the topic
+- **Free Verse**: Unstructured, flowing poetry (default)
 
 ---
 
 ## WebSearch Integration Details
-
-### How It Works
-
-1. **User asks for a poem** → Agent extracts topic and style
-2. **Agent uses WebSearch** → Searches web for inspiration on the topic
-3. **Agent generates poem** → Creates poem enhanced with found inspiration
-4. **Presents result** → Shows poem with sources
 
 ### Action Configuration
 
@@ -165,26 +139,25 @@ sf agent preview --api-name PoemAgentBundle --target-org agentforce_1
 
 ## Common Tasks
 
-### Add a New Poem Style
-
-1. Add new style method in `PoemGenerator.cls`:
-```apex
-private static String generateLimerick(String topic) {
-    // Your limerick logic
-}
-```
-
-2. Update `createPoem()` method to handle new style
-
-3. Update agent instructions to mention new style option
-
-4. Deploy, publish, and activate
-
 ### Modify Agent Behavior
 
 1. Edit `PoemAgentBundle.agent`
 2. Update reasoning instructions as needed
 3. Deploy, publish, and activate
+
+### Add a New Poem Style
+
+Simply update the agent's reasoning instructions to mention the new style option. The LLM will handle generating poems in that style.
+
+Example:
+```yaml
+reasoning:
+    instructions: ->
+        | When a user asks for a poem:
+        | 1. Extract the topic and style preference (haiku, sonnet, acrostic, limerick, or free verse)
+        | 2. Use web search to find inspiration
+        | 3. Create a poem in the requested style
+```
 
 ### Debug Agent Issues
 
